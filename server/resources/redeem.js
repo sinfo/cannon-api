@@ -53,7 +53,7 @@ async function get(id) {
 async function use(redeem, userId) {
   if (redeem === null) {
     log.error({ redeem: redeem.id }, "redeem code not found");
-    throw Boom.notAcceptable();
+    throw Boom.notAcceptable('redeem code not found');
   }
 
   if (redeem.achievement === null) {
@@ -61,7 +61,7 @@ async function use(redeem, userId) {
       { achievement: redeem.achievement },
       "achievement of redeem not found"
     );
-    throw Boom.notAcceptable();
+    throw Boom.notAcceptable('achievement of this redeem code not found');
   }
 
   if (
@@ -73,7 +73,7 @@ async function use(redeem, userId) {
       { user: userId, redeem: redeem.id },
       "redeem code not available anymore"
     );
-    throw Boom.notAcceptable();
+    throw Boom.notAcceptable('redeem code not available anymore');
   }
 
   let filter = { id: redeem.achievement };
@@ -82,10 +82,10 @@ async function use(redeem, userId) {
 
   if (!achievement) {
     log.error(
-      { err: err, achievement: achievement.id },
+      { achievement: redeem.achievement },
       "achievement of redeem not found"
     );
-    throw Boom.notFound();
+    throw Boom.notFound('achievement of this redeem code not found');
   }
 
   let now = new Date().getTime();
@@ -96,27 +96,27 @@ async function use(redeem, userId) {
       achievement.validity.to.getTime() < now)
   ) {
     log.info(
-      { err: err, user: userId, redeem: redeem.id },
+      { user: userId, redeem: redeem.id },
       "achievement expired"
     );
-    throw Boom.notAcceptable();
+    throw Boom.notAcceptable('achievement expired');
   }
 
   let users = achievement.users;
 
   if (users === undefined || users.length === undefined) {
-    log.error({ err: err, user: userId }, "user not given");
-    throw Boom.notAcceptable();
+    log.error({ user: userId }, "user not given");
+    throw Boom.notAcceptable('achievement has no valid user list');
   }
 
   let alreadyRedeemed = users.filter((u) => u === userId).length > 0;
 
   if (alreadyRedeemed) {
     log.info(
-      { err: err, user: userId, redeem: redeem.id },
+      { user: userId, redeem: redeem.id },
       "user already used the redeem code"
     );
-    throw Boom.notAcceptable();
+    throw Boom.notAcceptable('redeem code already used by this user');
   }
 
   // no limit to this redeem code
@@ -131,7 +131,7 @@ async function use(redeem, userId) {
 
   if (!_redeem) {
     log.error({ err: "not found", redeem: redeem.id }, "error using redeem");
-    throw Boom.notFound();
+    throw Boom.notFound('redeem code not found');
   }
 
   log.info(

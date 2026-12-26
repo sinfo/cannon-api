@@ -1,6 +1,7 @@
 const Boom = require('@hapi/boom')
 const server = require('../').hapi
 const Connection = require('../db/connection')
+const log = require('../helpers/logger')
 
 server.method('connection.create', create, {})
 server.method('connection.update', update, {})
