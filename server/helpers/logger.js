@@ -1,4 +1,9 @@
 const bunyan = require('bunyan')
 const config = require('../../config')
 
-module.exports = bunyan.createLogger(config.bunyan)
+const showError = bunyan.stdSerializers.err
+
+module.exports = bunyan.createLogger({
+  ...config.bunyan,
+  serializers: { err: showError, error: showError }
+})
