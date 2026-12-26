@@ -12,12 +12,11 @@ function createJwt (userId) {
   }
 
   const token = jwt.sign({ userId }, tokenConfig.privateKey, options)
-  log.info(token)
   return { token }
 }
 
 async function verify (request, token, h) {
-  let credentials = {}
+  const credentials = {}
   let isValid = false
 
   let decoded
@@ -25,14 +24,14 @@ async function verify (request, token, h) {
     decoded = jwt.verify(token, tokenConfig.publicKey, { issuer: tokenConfig.issuer })
   } catch (err) {
     // Invalid token (malformed/expired/invalid signature)
-    log.error({ err, token }, '[Auth] token verification failed')
+    log.error({ err }, '[Auth] token verification failed')
     throw Boom.unauthorized('Invalid token')
   }
 
-  let user = await User.findOne({ id: decoded.userId })
+  const user = await User.findOne({ id: decoded.userId })
 
   if (!user) {
-    log.error({ token }, '[Auth] user not found')
+    log.error({ userId: decoded.userId }, '[Auth] user not found')
     throw Boom.unauthorized()
   }
 
